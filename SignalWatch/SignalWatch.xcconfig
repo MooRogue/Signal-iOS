@@ -1,0 +1,3 @@
+// The embedded watch target follows the main Signal bundle-id prefix.
+SIGNAL_WATCH_COMPANION_BUNDLE_IDENTIFIER = $(SIGNAL_BUNDLEID_PREFIX).signal
+SIGNAL_WATCH_BUNDLE_IDENTIFIER = $(SIGNAL_WATCH_COMPANION_BUNDLE_IDENTIFIER).watchapp

@@ -189,6 +189,12 @@ public class AppEnvironment: NSObject {
             self.appIconBadgeUpdater.startObserving()
         }
 
+        appReadiness.runNowOrWhenAppDidBecomeReadySync {
+            let signalWatchConnectivityBridge = SignalWatchConnectivityBridge()
+            signalWatchConnectivityBridge.activate()
+            self.ownedObjects.append(signalWatchConnectivityBridge)
+        }
+
         appReadiness.runNowOrWhenAppDidBecomeReadyAsync {
             let accountEntropyPoolManager = DependenciesBridge.shared.accountEntropyPoolManager
             let attachmentBackfillManager = DependenciesBridge.shared.attachmentBackfillManager

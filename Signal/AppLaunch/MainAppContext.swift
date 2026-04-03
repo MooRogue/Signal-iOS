@@ -168,12 +168,39 @@ class MainAppContext: NSObject, AppContext {
     }
 
     func appSharedDataDirectoryPath() -> String {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: TSConstants.applicationGroup)!.path
+        if let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: TSConstants.applicationGroup) {
+            return containerURL.path
+        }
+
+#if targetEnvironment(simulator)
+        let fallbackURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
+            .last!
+            .appendingPathComponent("SignalSharedData", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: fallbackURL, withIntermediateDirectories: true)
+        } catch {
+            owsFailDebug("Failed to create simulator shared data fallback: \(error)")
+        }
+        return fallbackURL.path
+#else
+        owsFail("Missing app group container: \(TSConstants.applicationGroup)")
+#endif
     }
 
     func appDatabaseBaseDirectoryPath() -> String { appSharedDataDirectoryPath() }
 
-    func appUserDefaults() -> UserDefaults { UserDefaults(suiteName: TSConstants.applicationGroup)! }
+    func appUserDefaults() -> UserDefaults {
+        if let userDefaults = UserDefaults(suiteName: TSConstants.applicationGroup) {
+            return userDefaults
+        }
+
+#if targetEnvironment(simulator)
+        owsFailDebug("Falling back to standard user defaults on simulator; missing suite \(TSConstants.applicationGroup)")
+        return .standard
+#else
+        owsFail("Missing user defaults suite: \(TSConstants.applicationGroup)")
+#endif
+    }
 
     func canPresentNotifications() -> Bool { true }
 
